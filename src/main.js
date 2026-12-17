@@ -1,26 +1,28 @@
 import './style.css'
 import { inject } from '@vercel/analytics'
+import { siApplemusic, siInstagram, siSpotify, siTiktok, siYoutube, siYoutubemusic } from 'simple-icons'
 
 inject()
 
-const SHOWS = [
-  // Uncomment and edit when you have dates:
-  // {
-  //   iso: '2026-10-04',
-  //   date: 'Oct 04',
-  //   year: '2026',
-  //   city: 'Chicago, IL',
-  //   venue: 'Empty Bottle',
-  //   href: '#',
-  // },
-  // {
-  //   iso: '2026-10-11',
-  //   date: 'Oct 11',
-  //   year: '2026',
-  //   city: 'Detroit, MI',
-  //   venue: 'El Club',
-  //   href: '#',
-  // },
+// Shows hide themselves the day after their `iso` date (year-month-day).
+// Leave `href` empty for no Tickets button; add a link to make it appear.
+const ALL_SHOWS = [
+  {
+    iso: '2027-01-22',
+    date: 'January 22nd',
+    year: '2027',
+    city: 'Madison, WI',
+    venue: 'Info Coming Soon!',
+    href: '',
+  },
+  {
+    iso: '2027-4-14',
+    date: 'April 14th',
+    year: '2027',
+    city: 'Milwaukee, WI',
+    venue: 'Info Coming Soon!',
+    href: '',
+  },
   // {
   //   iso: '2026-10-18',
   //   date: 'Oct 18',
@@ -47,9 +49,36 @@ const SHOWS = [
   // },
 ]
 
+// Turns '2027-01-22' into 20270122 so dates can be compared as numbers.
+const dayNumber = (iso) => iso.split('-').reduce((total, part) => total * 100 + Number(part), 0)
+const today = dayNumber(
+  new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'America/Chicago',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(new Date()),
+)
+const SHOWS = ALL_SHOWS.filter((show) => dayNumber(show.iso) >= today)
+
+const TRACKS = [
+  { title: 'Western Pines', href: 'https://open.spotify.com/track/62XEg3ZLaRMJpDsF6DkwB5?si=8e826590b8a84e1a' },
+  { title: 'Mystery Girl', href: 'https://open.spotify.com/track/2sMm4j6ITGdJKhnmqk6k3D?si=0f4dd587f8194356' },
+  { title: 'Nathan On The Couch', href: 'https://open.spotify.com/track/7Ki1VTYCQ2ucNZeYHfc438?si=6d0fdd6edfd94bb7' },
+]
+
+const MUSIC_LINKS = [
+  { label: 'Spotify', href: 'https://open.spotify.com/artist/2FSa6XZPWe1MqPRXotMjge', icon: siSpotify },
+  { label: 'Apple Music', href: 'https://music.apple.com/us/artist/the-sweeties/1792546727', icon: siApplemusic },
+  { label: 'YouTube Music', href: 'https://music.youtube.com/@sweeetiesband', icon: siYoutubemusic },
+]
+
+const EMAIL = 'officialsweetiesband@gmail.com'
+
 const SOCIALS = [
-  { label: 'Instagram', href: 'https://www.instagram.com/sweetiesband/' },
-  { label: 'TikTok', href: 'https://www.tiktok.com/@sweetiesband' },
+  { label: 'Instagram', href: 'https://www.instagram.com/sweetiesband/', icon: siInstagram },
+  { label: 'TikTok', href: 'https://www.tiktok.com/@sweetiesband', icon: siTiktok },
+  { label: 'YouTube', href: 'https://www.youtube.com/channel/UCip8baVM-5EE215Ct3uP9Nw', icon: siYoutube },
 ]
 
 document.querySelector('#app').innerHTML = `
@@ -84,8 +113,6 @@ document.querySelector('#app').innerHTML = `
       </div>
       <div class="hero__content">
         <h1 class="hero__brand">The Sweeties</h1>
-        <p class="hero__headline">Your New Favorite Band</p>
-        <p class="hero__lede">Indie/alt rock band from Wisconsin.</p>
         <div class="hero__actions">
           <a class="btn btn--primary" href="#listen">Listen Now</a>
         </div>
@@ -99,7 +126,7 @@ document.querySelector('#app').innerHTML = `
       <div class="section__head">
         <p class="eyebrow">Stream our Latest Release</p>
         <h2>Western Pines</h2>
-        <p class="section__lede">Year for the pines.</p>
+        <p class="section__lede">Yearn for the pines.</p>
       </div>
       <div class="release__layout">
         <figure class="release__cover">
@@ -127,14 +154,24 @@ document.querySelector('#app').innerHTML = `
             </div>
           </dl>
           <ol class="tracklist">
-            <li><span>01</span> Western Pines</li>
-            <li><span>02</span> Mystery Girl</li>
-            <li><span>03</span> Nathan On The Couch</li>
+            ${TRACKS.map(
+              (track, i) => `
+              <li>
+                <a href="${track.href}" aria-label="Play ${track.title} on Spotify" rel="noopener noreferrer" target="_blank">
+                  <span>${String(i + 1).padStart(2, '0')}</span> ${track.title}
+                </a>
+              </li>
+            `,
+            ).join('')}
           </ol>
           <div class="release__links">
-            <a href="https://open.spotify.com/artist/2FSa6XZPWe1MqPRXotMjge" rel="noopener noreferrer" target="_blank">Spotify</a>
-            <a href="https://music.apple.com/us/artist/the-sweeties/1792546727" rel="noopener noreferrer" target="_blank">Apple Music</a>
-            <a href="https://music.youtube.com/@sweeetiesband" rel="noopener noreferrer" target="_blank">YouTube Music</a>
+            ${MUSIC_LINKS.map(
+              (link) => `
+              <a class="icon-link" href="${link.href}" aria-label="Listen on ${link.label}" rel="noopener noreferrer" target="_blank">
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="${link.icon.path}" /></svg>
+              </a>
+            `,
+            ).join('')}
           </div>
         </div>
       </div>
@@ -142,25 +179,10 @@ document.querySelector('#app').innerHTML = `
 
     <section id="shows" class="section shows" data-reveal>
       <div class="section__head">
-        <p class="eyebrow">On the Road</p>
+        <p class="eyebrow">Where you can see us</p>
         <h2>Upcoming Shows</h2>
-        <p class="section__lede">${
-          SHOWS.length
-            ? 'Small rooms, hot amps. Grab tickets before they go.'
-            : 'No shows announced yet, check back soon!'
-        }</p>
+        ${SHOWS.length ? '' : '<p class="section__lede">No shows announced yet, check back soon!</p>'}
       </div>
-      <figure class="shows__video">
-        <video
-          controls
-          playsinline
-          preload="metadata"
-          src="/images/BuddyHolly.mp4"
-        >
-          Your browser does not support the video tag.
-        </video>
-        <figcaption>Join us in the crowd!</figcaption>
-      </figure>
       ${
         SHOWS.length
           ? `<ul class="show-list">
@@ -175,13 +197,24 @@ document.querySelector('#app').innerHTML = `
               <span class="show-list__city">${show.city}</span>
               <span class="show-list__venue">${show.venue}</span>
             </div>
-            <a class="show-list__tickets" href="${show.href}">Tickets</a>
+            ${show.href ? `<a class="show-list__tickets" href="${show.href}">Tickets</a>` : ''}
           </li>
         `,
         ).join('')}
       </ul>`
           : ''
       }
+      <figure class="shows__video">
+        <video
+          controls
+          playsinline
+          preload="metadata"
+          src="/images/BuddyHolly.mp4"
+        >
+          Your browser does not support the video tag.
+        </video>
+        <figcaption>Join us in the crowd!</figcaption>
+      </figure>
     </section>
 
     <section id="about" class="section about" data-reveal>
@@ -189,10 +222,9 @@ document.querySelector('#app').innerHTML = `
         <p class="eyebrow">The Band</p>
         <h2>The Sweeties</h2>
         <p>
-          The Sweeties are here to party! Based out of Madison and Milwaukee, 
-          the band is comprised of Tanner Sweet (lead guitarist), Tristan Vue 
-          (rhythm guitarist), Zachary Fernandez (bassist), and Everett Benzel 
-          (drums). Current college students with dreams of hitting the big stages!
+          The Sweeties are a Milwaukee/Madison-based indie-rock band consisting of rhythm guitarist and vocalist Tanner Sweet, lead guitarist Tristan Vue, bassist Zach Fernandez, and drummer Everett Benzel.
+          Formed in 2024 as a mix of beginners and experienced musicians, the band has honed their craft in local basements, bars, and backyards across Milwaukee and Madison!
+          From their first single "Nathan on the Couch" to the latest release "Western Pines", they hope to bring the DIY spirit onto the live stage.
         </p>
       </div>
       <figure class="about__media">
@@ -218,12 +250,14 @@ document.querySelector('#app').innerHTML = `
             ${SOCIALS.map(
               (s) => `
               <li>
-                <a href="${s.href}" rel="noopener noreferrer" target="_blank">${s.label}</a>
+                <a class="icon-link" href="${s.href}" aria-label="The Sweeties on ${s.label}" rel="noopener noreferrer" target="_blank">
+                  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="${s.icon.path}" /></svg>
+                </a>
               </li>
             `,
             ).join('')}
           </ul>
-          <a class="connect__mail" href="mailto:officialsweetiesband@gmail.com">officialsweetiesband@gmail.com</a>
+          <button class="connect__mail" type="button" aria-label="Copy email address ${EMAIL}" data-copy-email>${EMAIL}</button>
         </div>
         <figure class="connect__media">
           <img
@@ -242,6 +276,8 @@ document.querySelector('#app').innerHTML = `
     <p class="site-footer__brand">The Sweeties</p>
     <p class="site-footer__copy">© ${new Date().getFullYear()} The Sweeties. All rights reserved.</p>
   </footer>
+
+  <div class="toast" role="status" data-toast></div>
 `
 
 const header = document.querySelector('[data-header]')
@@ -258,6 +294,23 @@ nav?.querySelectorAll('a').forEach((link) => {
     document.body.classList.remove('nav-open')
     navToggle?.setAttribute('aria-expanded', 'false')
   })
+})
+
+const toast = document.querySelector('[data-toast]')
+let toastTimer
+
+document.querySelector('[data-copy-email]')?.addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText(EMAIL)
+  } catch {
+    // Copying was blocked by the browser, so open an email instead.
+    window.location.href = `mailto:${EMAIL}`
+    return
+  }
+  toast.textContent = 'Copied to clipboard'
+  toast.classList.add('is-visible')
+  clearTimeout(toastTimer)
+  toastTimer = setTimeout(() => toast.classList.remove('is-visible'), 1800)
 })
 
 const onScroll = () => {

@@ -246,31 +246,16 @@ body.is-ready .hero__content {
 }
 
 .hero__brand {
-  margin: 0 0 0.85rem;
+  margin: 0 0 clamp(1.5rem, 3vw, 2.25rem);
   font-family: var(--font-display);
   font-weight: 800;
-  font-size: clamp(2.75rem, 11vw, 6.5rem);
+  /* "SWEETIES" is about 8.7em wide, so this keeps it inside the screen. */
+  --brand-fit: calc((100vw - 2rem) / 8.8);
+  font-size: min(var(--brand-fit), 6.5rem);
   line-height: 0.9;
   letter-spacing: -0.03em;
   text-transform: uppercase;
   text-wrap: balance;
-}
-
-.hero__headline {
-  margin: 0 0 0.75rem;
-  max-width: 18ch;
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: clamp(1.35rem, 2.8vw, 2rem);
-  line-height: 1.15;
-  letter-spacing: -0.02em;
-}
-
-.hero__lede {
-  margin: 0 0 1.75rem;
-  max-width: 28ch;
-  color: rgba(242, 239, 232, 0.78);
-  font-size: 1.05rem;
 }
 
 .hero__actions {
@@ -482,12 +467,21 @@ body.is-ready .hero__scroll {
 }
 
 .tracklist li {
+  border-bottom: 1px solid var(--line);
+}
+
+.tracklist a {
   display: flex;
   gap: 1rem;
   align-items: baseline;
   padding: 0.85rem 0;
-  border-bottom: 1px solid var(--line);
   font-weight: 500;
+  text-decoration: none;
+  transition: color 200ms ease;
+}
+
+.tracklist a:focus-visible {
+  color: var(--accent);
 }
 
 .tracklist li span {
@@ -500,21 +494,31 @@ body.is-ready .hero__scroll {
 .release__links {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.85rem 1.5rem;
+  gap: 0.5rem;
+  /* Lines the first icon up with the text above, despite its larger tap area. */
+  margin-left: -0.5rem;
 }
 
-.release__links a {
-  font-size: 0.8125rem;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+/* Logo links, shared by the music and social icons. */
+.icon-link {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  color: var(--ink);
   text-decoration: none;
-  border-bottom: 1px solid var(--line-strong);
-  padding-bottom: 0.2rem;
+  transition: color 200ms ease;
 }
 
-.release__links a:hover {
-  border-color: var(--accent);
+.icon-link:hover,
+.icon-link:focus-visible {
+  color: var(--accent);
+}
+
+.icon-link svg {
+  width: 1.75rem;
+  height: 1.75rem;
+  fill: currentColor;
 }
 
 /* ——— Shows ——— */
@@ -524,7 +528,7 @@ body.is-ready .hero__scroll {
 }
 
 .shows__video {
-  margin: 0 0 2.5rem;
+  margin: clamp(2rem, 5vw, 3.25rem) 0 0;
   max-width: 40rem;
 }
 
@@ -546,6 +550,9 @@ body.is-ready .hero__scroll {
 }
 
 .show-list {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  column-gap: 2rem;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -553,8 +560,8 @@ body.is-ready .hero__scroll {
 
 .show-list__item {
   display: grid;
-  grid-template-columns: 6.5rem minmax(0, 1fr) auto;
-  gap: 1rem 1.5rem;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
   align-items: center;
   padding: 1.15rem 0;
   border-top: 1px solid var(--line);
@@ -566,6 +573,7 @@ body.is-ready .hero__scroll {
 
 .show-list__date {
   display: block;
+  white-space: nowrap;
   font-family: var(--font-display);
   font-weight: 800;
   font-size: 1.35rem;
@@ -687,37 +695,56 @@ body.is-ready .hero__scroll {
 .social-list {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.75rem 1.75rem;
-  margin: 0 0 1.25rem;
+  gap: 0.5rem;
+  margin: 0 0 1.25rem -0.5rem;
   padding: 0;
   list-style: none;
 }
 
-.social-list a {
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: clamp(1.75rem, 4vw, 2.75rem);
-  letter-spacing: -0.03em;
-  text-decoration: none;
-  line-height: 1.15;
-}
-
-.social-list a:hover {
-  color: var(--accent);
-}
-
 .connect__mail {
   display: inline-block;
-  color: var(--ink-muted);
-  font-size: 0.95rem;
-  text-decoration: none;
+  padding: 0 0 0.15rem;
+  border: 0;
   border-bottom: 1px solid var(--line);
-  padding-bottom: 0.15rem;
+  background: transparent;
+  color: var(--ink-muted);
+  font: inherit;
+  font-size: 0.95rem;
+  cursor: pointer;
 }
 
 .connect__mail:hover {
   color: var(--accent);
   border-color: var(--accent);
+}
+
+/* ——— Toast ——— */
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 2rem;
+  z-index: 50;
+  padding: 0.7rem 1.35rem;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: 0.875rem;
+  font-weight: 700;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transform: translate(-50%, 0.75rem);
+  transition:
+    opacity 200ms ease,
+    transform 200ms ease,
+    visibility 200ms ease;
+}
+
+.toast.is-visible {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(-50%, 0);
 }
 
 /* ——— Footer ——— */
@@ -752,15 +779,7 @@ body.is-ready .hero__scroll {
 
 @media (max-height: 720px) {
   .hero__brand {
-    font-size: clamp(2.25rem, 8vw, 4rem);
-  }
-
-  .hero__headline {
-    font-size: 1.2rem;
-  }
-
-  .hero__lede {
-    margin-bottom: 1.15rem;
+    font-size: min(var(--brand-fit), clamp(2.25rem, 8vw, 4rem));
   }
 
   .hero__content {
@@ -829,24 +848,12 @@ body.is-ready .hero__scroll {
   }
 
   .show-list__item {
-    grid-template-columns: 5rem minmax(0, 1fr);
-    grid-template-areas:
-      'date where'
-      'date tickets';
-  }
-
-  .show-list__item time {
-    grid-area: date;
-  }
-
-  .show-list__where {
-    grid-area: where;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.85rem;
   }
 
   .show-list__tickets {
-    grid-area: tickets;
     justify-self: start;
-    margin-top: 0.35rem;
   }
 
   .hero__scroll {
