@@ -16,7 +16,7 @@ const ALL_SHOWS = [
     href: '',
   },
   {
-    iso: '2027-4-14',
+    iso: '2027-04-14',
     date: 'April 14th',
     year: '2027',
     city: 'Milwaukee, WI',
@@ -132,7 +132,7 @@ document.querySelector('#app').innerHTML = `
         <figure class="release__cover">
           <img
             src="/images/WesternPines.png"
-            alt="Cover art for Static Between Stations"
+            alt="Cover art for Western Pines"
             width="1200"
             height="1200"
             loading="lazy"
